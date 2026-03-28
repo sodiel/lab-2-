@@ -32,10 +32,16 @@ y = np.where(y == "Iris-setosa", 1, -1)
 # возьмем три признака
 X = df.iloc[:, [0, 1, 2]].values
 
-# Признаки в X, ответы в y - постмотрим на плоскости как выглядит задача
-plt.figure
-plt.scatter(X[y==1, 0], X[y==1, 1], color='red', marker='o')
-plt.scatter(X[y==-1, 0], X[y==-1, 1], color='blue', marker='x')
+# Признаки в X, ответы в y - посмотрим как выглядит задача в 3D
+fig = plt.figure()
+ax = fig.add_subplot(111, projection='3d')
+ax.scatter(X[y == 1, 0], X[y == 1, 1], X[y == 1, 2], color='red', marker='o', label='Iris-setosa')
+ax.scatter(X[y == -1, 0], X[y == -1, 1], X[y == -1, 2], color='blue', marker='x', label='Other')
+ax.set_xlabel('x1')
+ax.set_ylabel('x2')
+ax.set_zlabel('x3')
+ax.set_title('Данные в пространстве 3 признаков')
+ax.legend()
 
 
 # переходим к созданию нейрона
@@ -81,23 +87,24 @@ for xi, target in zip(X, y):
 print("Всего ошибок: ", sum_err)
 
 
-# попробуем визуализировать процесс обучения
-xl=np.linspace(min(X[:,0]), max(X[:,0])) # диапазон координаты x для построения линии
+# визуализируем итоговую разделяющую плоскость в 3D
+fig = plt.figure()
+ax = fig.add_subplot(111, projection='3d')
+ax.scatter(X[y == 1, 0], X[y == 1, 1], X[y == 1, 2], color='red', marker='o', label='Iris-setosa')
+ax.scatter(X[y == -1, 0], X[y == -1, 1], X[y == -1, 2], color='blue', marker='x', label='Other')
 
-# построим сначала данные на плоскости
-plt.figure
-plt.scatter(X[y==1, 0], X[y==1, 1], color='red', marker='o')
-plt.scatter(X[y==-1, 0], X[y==-1, 1], color='blue', marker='x')
+x1 = np.linspace(X[:, 0].min(), X[:, 0].max(), 20)
+x2 = np.linspace(X[:, 1].min(), X[:, 1].max(), 20)
+X1, X2 = np.meshgrid(x1, x2)
 
-# потом в цикле будем брать набор весов из сохраненного списка и по нему строить линию
-for i,w in zip(range(len(w_iter)), w_iter):
-    yl = -(xl*w[1]+w[0])/w[2] # уравнение линии
-    plt.plot(xl, yl) # строим разделяющую границу
-    plt.text(xl[-1], yl[-1], i, dict(size=10, color='gray')) # подписываем номер линии
-    plt.pause(1)
+# Плоскость: w1*x1 + w2*x2 + w3*x3 + w0 = 0
+if abs(w[3]) > 1e-8:
+    X3 = -(w[1] * X1 + w[2] * X2 + w[0]) / w[3]
+    ax.plot_surface(X1, X2, X3, alpha=0.35, color='green')
 
-plt.text(xl[-1]-0.3, yl[-1], 'END', dict(size=14, color='red'))
+ax.set_xlabel('x1')
+ax.set_ylabel('x2')
+ax.set_zlabel('x3')
+ax.set_title('Разделяющая плоскость после обучения')
+ax.legend()
 plt.show()
-
-
-
